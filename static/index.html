@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgentMesh — Open Agentic Web Gateway</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b1020; color: #e6ecff; margin: 0; padding: 24px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { color: #7dd3fc; margin-bottom: 4px; }
+    .sub { color: #94a3b8; margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { background: #131b31; border: 1px solid #243256; border-radius: 12px; padding: 16px; }
+    pre { background: #090d1a; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; }
+    button { background: #38bdf8; color: #082f49; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+    button:hover { background: #7dd3fc; }
+    .badge { display: inline-block; background: #1e293b; color: #38bdf8; padding: 2px 8px; border-radius: 999px; font-size: 12px; margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>AgentMesh — Open Agentic Web Gateway</h1>
+    <div class="sub">Team Itachi_rs (Rhinkar Shah) · Open Discovery (<code>/.well-known/agent.json</code>), Scoped Consent &amp; Hash-Chained Audit Ledger</div>
+    <div class="grid">
+      <div class="card">
+        <h3>1. Live Discovery Manifest</h3>
+        <button onclick="loadManifest()">Fetch /.well-known/agent.json</button>
+        <pre id="manifest">Click to inspect signed Agent Card...</pre>
+      </div>
+      <div class="card">
+        <h3>2. Grant Consent &amp; Invoke Agent</h3>
+        <button onclick="runDemoFlow()">Mint Scoped Consent &amp; Run Verified Invoke</button>
+        <pre id="demo">Click to mint HMAC consent token and execute audited call...</pre>
+      </div>
+    </div>
+  </div>
+  <script>
+    async function loadManifest() {
+      const r = await fetch('/.well-known/agent.json');
+      document.getElementById('manifest').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function runDemoFlow() {
+      const g = await fetch('/api/consent/grant', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({principal: 'rhinkar.shah@iitgn.ac.in', agent_id: 'open-research-crawler', scopes: ['web.summarize'], ttl_seconds: 300})
+      }).then(r => r.json());
+      const inv = await fetch('/api/invoke', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({agent_id: 'open-research-crawler', capability: 'web.summarize', consent_token: g.consent_token, payload: {url: 'https://openagenticweb.org'}})
+      }).then(r => r.json());
+      document.getElementById('demo').textContent = JSON.stringify({consent: g, invocation: inv}, null, 2);
+    }
+  </script>
+</body>
+</html>
